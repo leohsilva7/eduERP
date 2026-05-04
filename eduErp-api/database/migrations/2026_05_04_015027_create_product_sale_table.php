@@ -25,7 +25,7 @@ return new class extends Migration
                 ->cascadeOnDelete();
             $table->dateTime('date_hour');
             $table->decimal('unit_value');
-            $table->unsignedInteger('quantity');
+            $table->integer('quantity');
             $table->softDeletes();
             $table->timestamps();
         });

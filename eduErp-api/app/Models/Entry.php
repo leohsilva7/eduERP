@@ -8,6 +8,11 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * @property bool is_outflow
+ * @property int quantity
+ * @property int product_id
+ */
 class Entry extends Model
 {
     use SoftDeletes;
@@ -16,6 +21,7 @@ class Entry extends Model
 
     protected $casts = [
         'is_outflow' => 'boolean',
+        'date_hour' => 'datetime',
     ];
 
     // Uma Entrada Pertence a um Produto (Um Produto pode ter Várias Entradas) 1:N
