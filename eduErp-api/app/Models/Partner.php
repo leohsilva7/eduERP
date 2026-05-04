@@ -8,11 +8,18 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * @property bool is_supplier
+ */
 class Partner extends Model
 {
     use SoftDeletes;
 
     protected $guarded = [];
+
+    protected $hidden = [
+        'id',
+    ];
 
     protected $casts = [
         'is_supplier' => 'boolean',

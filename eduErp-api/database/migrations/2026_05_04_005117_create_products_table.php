@@ -22,9 +22,9 @@ return new class extends Migration
             $table->string('name');
             $table->string('code')->unique();
             $table->text('description')->nullable();
-            $table->unsignedInteger('stock_min');
-            $table->unsignedInteger('stock_max');
-            $table->unsignedInteger('stock_current');
+            $table->integer('stock_min');
+            $table->integer('stock_max');
+            $table->integer('stock_current');
             $table->decimal('price', 10, 2);
             $table->string('category');
             $table->string('brand');

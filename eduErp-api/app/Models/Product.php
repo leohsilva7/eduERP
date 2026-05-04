@@ -10,6 +10,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * @property int stock_current
+ * @property int stock_min
+ * @property int stock_max
+ */
 class Product extends Model
 {
     use SoftDeletes;

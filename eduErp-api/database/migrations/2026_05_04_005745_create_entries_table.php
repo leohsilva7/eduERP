@@ -20,7 +20,7 @@ return new class extends Migration
                 ->cascadeOnUpdate()
                 ->cascadeOnDelete();
             $table->dateTime('date_hour');
-            $table->unsignedInteger('quantity');
+            $table->integer('quantity');
             $table->decimal('price', 10, 2);
             $table->text('reason')->nullable();
             $table->boolean('is_outflow')->default(false);
