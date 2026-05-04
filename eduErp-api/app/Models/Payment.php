@@ -1,0 +1,27 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models;
+
+use App\Enums\Enums\PaymentStatus;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class Payment extends Model
+{
+    use SoftDeletes;
+
+    protected $guarded = [];
+
+    protected $casts = [
+        'status' => PaymentStatus::class,
+    ];
+
+    // Uma Conta a Pagar pode Pertencer a uma Folha de Pagamento 1:1
+    public function payslip(): BelongsTo
+    {
+        return $this->belongsTo(Payslip::class, 'payslip_id', 'id');
+    }
+}
