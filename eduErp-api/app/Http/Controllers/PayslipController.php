@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Actions\CalculateNetSalaryAction;
 use App\Enums\PaymentStatus;
 use App\Http\Requests\PayslipRequest;
 use App\Models\Employee;
@@ -24,12 +25,12 @@ class PayslipController extends Controller
     {
         $validated = $request->validate([
             'page_size' => ['integer', 'min:1', 'max:50'],
-            'page_number' => ['integer', 'min:1']
+            'page_number' => ['integer', 'min:1'],
         ]);
         $payslips = Payslip::query()
             ->with([
                 'employee:id,name,salary',
-                'payment:id,description,payment_date,expires_date,price,status'
+                'payment:id,description,payment_date,expires_date,price,status',
             ])
             ->select(
                 'payslips.base_salary',
@@ -41,14 +42,16 @@ class PayslipController extends Controller
                 'payslips.others',
                 'payslips.net_salary')
             ->paginate(perPage: $validated['page_size'] ?? 10, page: $validated['page_number'] ?? 1);
+
         return response()->json($payslips);
     }
 
     /**
      * Store a newly created resource in storage.
+     *
      * @throws Throwable
      */
-    public function store(PayslipRequest $request): JsonResponse
+    public function store(PayslipRequest $request, CalculateNetSalaryAction $calculateNetSalaryAction): JsonResponse
     {
         $validated = $request->validated();
         if (Payslip::query()
@@ -56,30 +59,24 @@ class PayslipController extends Controller
             ->where('payslips.date_reference', $validated['date_reference'])
             ->exists()) {
             throw ValidationException::withMessages([
-                'reference_month' => "A folha de Pagamento de {$validated['date_reference']} Já existe para esse Funcionário"
+                'reference_month' => "A folha de Pagamento de {$validated['date_reference']} Já existe para esse Funcionário",
             ]);
         }
-        $newPayslip = DB::transaction(function () use ($validated) {
+        $newPayslip = DB::transaction(function () use ($validated, &$calculateNetSalaryAction) {
             $employee = Employee::query()
                 ->findOrFail($validated['employee_id']);
-            $netSalary = $employee->salary
-                + ($validated['hours_extra'] * ($employee->salary / 160))
-                + ($employee->salary * ($validated['benefits'] / 100))
-                - ($employee->salary * ($validated['others'] / 100))
-                - ($employee->salary * ($validated['INSS'] / 100))
-                - ($employee->salary * ($validated['IRRF'] / 100));
+            $netSalary = $calculateNetSalaryAction->execute(
+                $employee->salary,
+                $validated['hours_extra'],
+                $validated['INSS'],
+                $validated['IRRF'],
+                $validated['benefits'],
+                $validated['others'],
+            );
+            $validated['base_salary'] = $employee->salary;
+            $validated['net_salary'] = $netSalary;
             $payslip = Payslip::query()
-                ->create([
-                    'payslips.employee_id' => $validated['employee_id'],
-                    'payslips.base_salary' => $employee->salary,
-                    'payslips.date_reference' => $validated['date_reference'],
-                    'payslips.hours_extra' => $validated['hours_extra'],
-                    'payslips.INSS' => $validated['INSS'],
-                    'IRRF' => $validated['IRRF'],
-                    'payslips.benefits' => $validated['benefits'],
-                    'payslips.others' => $validated['others'],
-                    'payslips.net_salary' => $netSalary,
-                ]);
+                ->create($validated);
             Payment::query()
                 ->create([
                     'payments.payslip_id' => $payslip->getKey(),
@@ -89,34 +86,76 @@ class PayslipController extends Controller
                     'payments.description' => "Conta Referente ao Pagamento do Salário do Funcionário {$employee->name} do Mês {$validated['date_reference']}",
                     'payments.status' => PaymentStatus::PENDING,
                 ]);
+
             return $payslip;
         });
+
         return response()->json([
             'message' => 'Folha de Pagamento Adicionada com Sucesso!',
-            'payslip' => $newPayslip
+            'payslip' => $newPayslip,
         ], 201);
     }
 
     /**
      * Display the specified resource.
      */
-    public function show(Payslip $payslip)
+    public function show(Payslip $payslip): JsonResponse
     {
-        //
+        $payslip->load([
+            'employee:id,name,salary',
+            'payment:id,description,payment_date,expires_date,price,status',
+        ]);
+
+        return response()->json($payslip);
     }
 
     /**
      * Update the specified resource in storage.
+     *
+     * @throws Throwable
      */
-    public function update(Request $request, Payslip $payslip)
+    public function update(PayslipRequest $request, Payslip $payslip, CalculateNetSalaryAction $calculateNetSalaryAction): JsonResponse
     {
-        //
+        $validated = $request->validated();
+        $updatedPayslip = DB::transaction(function () use ($validated, &$payslip, &$calculateNetSalaryAction) {
+            $employee = Employee::query()
+                ->findOrFail($validated['employee_id']);
+            $payment = $payslip->payment;
+
+            $netSalary = $calculateNetSalaryAction->execute(
+                $employee->salary,
+                $validated['hours_extra'],
+                $validated['INSS'],
+                $validated['IRRF'],
+                $validated['benefits'],
+                $validated['others'],
+            );
+            $validated['base_salary'] = $employee->salary;
+            $validated['net_salary'] = $netSalary;
+            $payslip->updateOrFail($validated);
+
+            $payment->updateOrFail([
+                'payments.payslip_id' => $payslip->getKey(),
+                'payments.payment_date' => $validated['payment_date'],
+                'payments.expires_date' => $validated['expires_date'],
+                'payments.price' => $netSalary,
+                'payments.description' => "Conta Referente ao Pagamento do Salário do Funcionário {$employee->name} do Mês {$validated['date_reference']}",
+                'payments.status' => PaymentStatus::PENDING,
+            ]);
+
+            return $payslip;
+        });
+
+        return response()->json([
+            'message' => 'Folha de Pagamento Atualizada com Sucesso!',
+            'payslip' => $updatedPayslip,
+        ]);
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Payslip $payslip)
+    public function destroy(Payslip $payslip): JsonResponse
     {
         //
     }
