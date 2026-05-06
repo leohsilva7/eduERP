@@ -17,6 +17,7 @@ class Payment extends Model
 
     protected $casts = [
         'status' => PaymentStatus::class,
+        'price' => 'decimal:0,2',
     ];
 
     // Uma Conta a Pagar pode Pertencer a uma Folha de Pagamento 1:1
