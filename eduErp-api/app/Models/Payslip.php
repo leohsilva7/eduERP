@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -14,17 +15,17 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  */
 class Payslip extends Model
 {
-    use SoftDeletes;
+    use HasFactory, SoftDeletes;
 
     protected $guarded = [];
 
     protected $casts = [
-        'base_salary' => 'decimal:0,2',
-        'net_salary' => 'decimal:0,2',
-        'INSS' => 'decimal:0,2',
-        'IRRF' => 'decimal:0,2',
-        'benefits' => 'decimal:0,2',
-        'other' => 'decimal:0,2',
+        'base_salary' => 'decimal:2',
+        'net_salary' => 'decimal:2',
+        'INSS' => 'decimal:2',
+        'IRRF' => 'decimal:2',
+        'benefits' => 'decimal:2',
+        'other' => 'decimal:2',
     ];
 
     // Uma folha de pagamento pertence a um funcionário 1:N

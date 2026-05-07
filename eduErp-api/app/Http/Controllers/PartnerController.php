@@ -25,9 +25,7 @@ class PartnerController extends Controller
             ->select(['name', 'email', 'document', 'phone_number', 'cep', 'number', 'complement', 'street', 'neighborhood', 'state', 'is_supplier'])
             ->paginate(perPage: $validated['per_page'] ?? 10, page: $validated['page_number'] ?? 1);
 
-        return response()->json([
-            'data' => $partners,
-        ]);
+        return response()->json($partners);
     }
 
     /**

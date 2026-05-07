@@ -15,9 +15,12 @@ return new class extends Migration
     {
         Schema::create('sales', function (Blueprint $table) {
             $table->id();
-            $table->date('date_hour');
+            $table->foreignId('partner_id')
+                ->constrained('partners')
+                ->cascadeOnUpdate()
+                ->cascadeOnDelete();
+            $table->dateTime('date_hour');
             $table->decimal('price');
-            $table->string('customer_name');
             $table->softDeletes();
             $table->timestamps();
         });

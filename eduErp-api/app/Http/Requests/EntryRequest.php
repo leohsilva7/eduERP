@@ -28,7 +28,6 @@ class EntryRequest extends FormRequest
             'product_id' => ['required', 'integer', 'exists:products,id'],
             'date_hour' => ['required', 'date'],
             'quantity' => ['required', 'integer', 'min:1'],
-            'price' => ['required', 'decimal:0,2'],
             'reason' => ['nullable', 'max:300'],
             'is_outflow' => ['nullable', 'boolean'],
         ];
