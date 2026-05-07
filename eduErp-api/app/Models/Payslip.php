@@ -19,12 +19,12 @@ class Payslip extends Model
     protected $guarded = [];
 
     protected $casts = [
-        'base_salary' => 'decimal:0,2',
-        'net_salary' => 'decimal:0,2',
-        'INSS' => 'decimal:0,2',
-        'IRRF' => 'decimal:0,2',
-        'benefits' => 'decimal:0,2',
-        'other' => 'decimal:0,2',
+        'base_salary' => 'decimal:2',
+        'net_salary' => 'decimal:2',
+        'INSS' => 'decimal:2',
+        'IRRF' => 'decimal:2',
+        'benefits' => 'decimal:2',
+        'other' => 'decimal:2',
     ];
 
     // Uma folha de pagamento pertence a um funcionário 1:N

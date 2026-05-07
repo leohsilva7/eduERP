@@ -22,6 +22,7 @@ class Entry extends Model
     protected $casts = [
         'is_outflow' => 'boolean',
         'date_hour' => 'datetime',
+        'price' => 'decimal:2'
     ];
 
     // Uma Entrada Pertence a um Produto (Um Produto pode ter Várias Entradas) 1:N

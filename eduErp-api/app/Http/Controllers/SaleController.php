@@ -4,64 +4,225 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\SaleRequest;
+use App\Models\Partner;
+use App\Models\Product;
 use App\Models\Sale;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+use Throwable;
 
 class SaleController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request): JsonResponse
     {
-        //
-    }
+        $validated = $request->validate([
+            'page_size' => ['integer', 'min:1', 'max:50'],
+            'page_number' => ['integer', 'min:1'],
+        ]);
+        $sales = Sale::query()
+            ->with(['productSales'])
+            ->paginate(perPage: $validated['page_size'] ?? 10, page: $validated['page_number'] ?? 1);
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
+        return response()->json([
+            'data' => $sales,
+        ]);
     }
 
     /**
      * Store a newly created resource in storage.
+     *
+     * @throws Throwable
      */
-    public function store(Request $request)
+    public function store(SaleRequest $request): JsonResponse
     {
-        //
+        $validated = $request->validated();
+        $customer = Partner::query()
+            ->findOrFail($validated['partner_id']);
+        $newSale = DB::transaction(function () use ($validated, $customer) {
+            $date = now();
+            $sale = Sale::query()
+                ->create([
+                    'partner_id' => $customer->id,
+                    'date_hour' => $date,
+                    'price' => 0,
+                ]);
+            $productIds = collect($validated['items'])->pluck('product_id')->toArray();
+
+            $products = Product::query()
+                ->whereIn('id', $productIds)
+                ->lockForUpdate()
+                ->get()
+                ->keyBy('id');
+            $totalSale = '0.00';
+            $pivotData = [];
+
+            foreach ($validated['items'] as $item) {
+                $productId = $item['product_id'];
+                $quantity = $item['quantity'];
+
+                $product = $products->get($productId);
+
+                if (!$product) {
+                    throw ValidationException::withMessages([
+                        'items' => "Produto ID {$productId} não encontrado.",
+                    ]);
+                }
+                if ($product->stock_current < $quantity) {
+                    throw ValidationException::withMessages([
+                        'items' => "Estoque Insuficiente para o Produto {$product}. Atual: {$product->stock_current}",
+                    ]);
+                }
+                $subTotal = bcmul((string) $product->price, (string) $quantity, 2);
+                $totalSale = bcadd($totalSale, $subTotal, 2);
+
+                $pivotData[$productId] = [
+                    'quantity' => $quantity,
+                    'unit_value' => $product->price,
+                    'date_hour' => $date,
+                ];
+                $product->stock_current -= $quantity;
+            }
+            $sale->productSales()->sync($pivotData);
+            foreach ($products as $product) {
+                $product->save();
+            }
+            $sale->update([
+                'price' => $totalSale,
+            ]);
+
+            return $sale;
+        });
+
+        return response()->json($newSale, 201);
     }
 
     /**
      * Display the specified resource.
      */
-    public function show(Sale $sale)
+    public function show(Sale $sale): JsonResponse
     {
-        //
-    }
+        $sale->load(['productSales']);
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Sale $sale)
-    {
-        //
+        return response()->json($sale);
     }
 
     /**
      * Update the specified resource in storage.
+     *
+     * @throws Throwable
      */
-    public function update(Request $request, Sale $sale)
+    public function update(SaleRequest $request, Sale $sale): JsonResponse
     {
-        //
+        $validated = $request->validated();
+        $customer = Partner::query()
+            ->findOrFail($validated['partner_id']);
+        $updatedSale = DB::transaction(function () use ($validated, $sale, $customer) {
+            $date = now();
+            $sale->load(['productSales']);
+
+            $oldProductIds = collect($sale->productSales)->pluck('id')->toArray();
+            $newProductIds = collect($validated['items'])->pluck('product_id')->toArray();
+
+            $allProductsIds = array_unique(array_merge($oldProductIds, $newProductIds));
+
+            $products = Product::query()
+                ->whereIn('id', $allProductsIds)
+                ->lockForUpdate()
+                ->get()
+                ->keyBy('id');
+            foreach ($sale->productSales as $oldProduct) {
+                if ($lockedProduct = $products->get($oldProduct->id)) {
+                    $lockedProduct->stock_current += $oldProduct->pivot->quantity;
+                }
+            }
+            $totalSale = '0.00';
+            $pivotData = [];
+
+            foreach ($validated['items'] as $item) {
+                $productId = $item['product_id'];
+                $quantity = $item['quantity'];
+
+                $product = $products->get($productId);
+
+                if (!$product) {
+                    throw ValidationException::withMessages([
+                        'items' => "Produto ID {$productId} Não Encontrado.",
+                    ]);
+                }
+                if ($product->stock_current < $quantity) {
+                    throw ValidationException::withMessages([
+                        'items' => "Estoque Insuficiente para o Produto {$productId}. Atual: {$product->stock_current}",
+                    ]);
+                }
+                $subtotal = bcmul((string) $product->price, (string) $quantity, 2);
+                $totalSale = bcadd($totalSale, $subtotal, 2);
+
+                $pivotData[$productId] = [
+                    'quantity' => $quantity,
+                    'unit_value' => $product->price,
+                    'date_hour' => $date,
+                ];
+
+                $product->stock_current -= $quantity;
+            }
+            $sale->productSales()->sync($pivotData);
+
+            foreach ($products as $product) {
+                if ($product->isDirty('stock_current')) {
+                    $product->save();
+                }
+            }
+            $sale->update([
+                'partner_id' => $customer->id,
+                'price' => $totalSale,
+                'date_hour' => $date,
+            ]);
+
+            return $sale;
+        });
+
+        return response()->json([
+            'message' => 'Venda Atualizada com Sucesso!',
+            'sale' => $updatedSale,
+        ]);
     }
 
     /**
      * Remove the specified resource from storage.
+     *
+     * @throws Throwable
      */
-    public function destroy(Sale $sale)
+    public function destroy(Sale $sale): JsonResponse
     {
-        //
+        DB::transaction(function () use ($sale) {
+            $sale->load(['productSales']);
+            $productIds = collect($sale->productSales)->pluck('id')->toArray();
+
+            if (!empty($productIds)) {
+                $lockedProducts = Product::query()
+                    ->whereIn('id', $productIds)
+                    ->lockForUpdate()
+                    ->get()
+                    ->keyBy('id');
+                foreach ($sale->productSales as $soldProduct) {
+                    if ($lockedProduct = $lockedProducts->get($soldProduct->id)) {
+                        $lockedProduct->stock_current += $soldProduct->pivot->quantity;
+                        $lockedProduct->save();
+                    }
+                }
+            }
+            $sale->productSales()->detach();
+            $sale->delete();
+        });
+
+        return response()->json([
+            'message' => 'Venda Deletada com Sucesso!',
+        ]);
     }
 }

@@ -62,7 +62,7 @@ class PayslipController extends Controller
                 'reference_month' => "A folha de Pagamento de {$validated['date_reference']} Já existe para esse Funcionário",
             ]);
         }
-        $newPayslip = DB::transaction(function () use ($validated, &$calculateNetSalaryAction) {
+        $newPayslip = DB::transaction(function () use ($validated, $calculateNetSalaryAction) {
             $employee = Employee::query()
                 ->findOrFail($validated['employee_id']);
             $netSalary = $calculateNetSalaryAction->execute(
@@ -117,7 +117,7 @@ class PayslipController extends Controller
     public function update(PayslipRequest $request, Payslip $payslip, CalculateNetSalaryAction $calculateNetSalaryAction): JsonResponse
     {
         $validated = $request->validated();
-        $updatedPayslip = DB::transaction(function () use ($validated, &$payslip, &$calculateNetSalaryAction) {
+        $updatedPayslip = DB::transaction(function () use ($validated, $payslip, $calculateNetSalaryAction) {
             $employee = Employee::query()
                 ->findOrFail($validated['employee_id']);
             $payment = $payslip->payment;
@@ -157,6 +157,20 @@ class PayslipController extends Controller
      */
     public function destroy(Payslip $payslip): JsonResponse
     {
-        //
+        $payslip->load(['payment']);
+        DB::transaction(function () use ($payslip) {
+            $payment = $payslip->payment;
+            if ($payment && $payment->status === PaymentStatus::PAID) {
+                throw ValidationException::withMessages([
+                    'error' => 'Você Não Pode Apagar uma Folha de Pagamento que já foi Paga.',
+                ]);
+            }
+            $payment?->delete();
+            $payslip->delete();
+        });
+
+        return response()->json([
+            'message' => 'Folha de Pagamento Deletada com Sucesso!',
+        ]);
     }
 }

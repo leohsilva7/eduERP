@@ -23,6 +23,7 @@ class Product extends Model
 
     protected $casts = [
         'category' => ProductCategory::class,
+        'price' => 'decimal:2'
     ];
 
     // Um Produto Pertence a um Fornecedor (partner com is_supplier === true)

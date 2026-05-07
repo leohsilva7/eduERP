@@ -10,6 +10,7 @@ use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PayslipController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ReceiptController;
+use App\Http\Controllers\SaleController;
 use Illuminate\Support\Facades\Route;
 
 // Autenticação
@@ -36,4 +37,7 @@ Route::middleware(['auth:api', 'api'])->prefix('v1')->group(function () {
     // Módulo de RH (controle de Funcionários)
     Route::apiResource('/employees', EmployeeController::class);
     Route::apiResource('/payslips', PayslipController::class);
+
+    // Módulo de Pedidos/Vendas
+    Route::apiResource('/sales', SaleController::class);
 });

@@ -14,6 +14,10 @@ class Sale extends Model
 
     protected $guarded = [];
 
+    protected $casts = [
+        'date_hour' => 'datetime',
+    ];
+
     public function productSales(): BelongsToMany
     {
         return $this->belongsToMany(Product::class, 'product_table', 'sale_id', 'product_id')
