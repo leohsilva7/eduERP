@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Database\Factories;
 
 use App\Models\Product;
@@ -26,7 +28,7 @@ class ProductFactory extends Factory
             'stock_max' => fake()->numberBetween(1000, 10000),
             'stock_current' => fake()->numberBetween(101, 1000),
             'price' => 100,
-            'category' => fake()->shuffleString(),
+            'category' => fake()->shuffleString('sdf'),
             'brand' => fake()->shuffleString(),
         ];
     }

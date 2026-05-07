@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Database\Factories;
 
 use App\Models\Employee;
@@ -29,7 +31,7 @@ class EmployeeFactory extends Factory
             'complement' => 'Casa',
             'street' => fake()->streetName(),
             'neighborhood' => fake()->streetName(),
-            'state' => fake()->paragraph()
+            'state' => fake()->paragraph(),
         ];
     }
 }

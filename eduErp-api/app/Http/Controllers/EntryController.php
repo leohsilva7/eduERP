@@ -21,7 +21,7 @@ class EntryController extends Controller
     public function index(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'per_page' => ['integer', 'min:1', 'max:50'],
+            'page_size' => ['integer', 'min:1', 'max:50'],
             'page_number' => ['integer', 'min:1'],
         ]);
         $entries = Entry::query()
@@ -29,11 +29,9 @@ class EntryController extends Controller
                 'product:id,name,partner_id',
                 'product.partner:id,name',
             ])
-            ->paginate(perPage: $validated['per_page'] ?? 10, page: $validated['page_number'] ?? 1);
+            ->paginate(perPage: $validated['page_size'] ?? 10, page: $validated['page_number'] ?? 1);
 
-        return response()->json([
-            'data' => $entries,
-        ]);
+        return response()->json($entries);
     }
 
     /**

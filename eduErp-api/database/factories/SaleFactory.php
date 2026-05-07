@@ -18,7 +18,9 @@ class SaleFactory extends Factory
     public function definition(): array
     {
         return [
-            //
+            'partner_id' => fake()->numberBetween(1, 10),
+            'date_hour' => fake()->dateTime(),
+            'price' => 100
         ];
     }
 }

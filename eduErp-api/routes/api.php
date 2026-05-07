@@ -16,11 +16,11 @@ use Illuminate\Support\Facades\Route;
 // Autenticação
 Route::prefix('/v1/auth')->group(function () {
     Route::post('/register', [AuthController::class, 'register']);
-    Route::post('/login', [AuthController::class, 'login']);
+    Route::post('/login', [AuthController::class, 'login'])->name('login');
 });
 
 // Rotas com Proteção de Middleware
-Route::middleware(['auth:api', 'api'])->prefix('v1')->group(function () {
+Route::middleware(['apiAuth', 'api'])->prefix('v1')->group(function () {
     // Rota de Logout
     Route::post('/auth/logout', [AuthController::class, 'logout']);
 

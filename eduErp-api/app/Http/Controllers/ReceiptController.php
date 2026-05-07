@@ -25,9 +25,7 @@ class ReceiptController extends Controller
             ->select(['receipts.description', 'receipts.date', 'receipts.price'])
             ->paginate(perPage: $validate['page_size'] ?? 10, page: $validate['page_number'] ?? 1);
 
-        return response()->json([
-            'data' => $receipts,
-        ]);
+        return response()->json($receipts);
     }
 
     /**

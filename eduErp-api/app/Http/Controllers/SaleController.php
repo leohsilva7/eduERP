@@ -7,6 +7,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\SaleRequest;
 use App\Models\Partner;
 use App\Models\Product;
+use App\Models\Receipt;
 use App\Models\Sale;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -29,9 +30,7 @@ class SaleController extends Controller
             ->with(['productSales'])
             ->paginate(perPage: $validated['page_size'] ?? 10, page: $validated['page_number'] ?? 1);
 
-        return response()->json([
-            'data' => $sales,
-        ]);
+        return response()->json($sales);
     }
 
     /**
@@ -75,10 +74,10 @@ class SaleController extends Controller
                 }
                 if ($product->stock_current < $quantity) {
                     throw ValidationException::withMessages([
-                        'items' => "Estoque Insuficiente para o Produto {$product}. Atual: {$product->stock_current}",
+                        'items' => "Estoque Insuficiente para o Produto {$product->name}. Atual: {$product->stock_current}",
                     ]);
                 }
-                $subTotal = bcmul((string) $product->price, (string) $quantity, 2);
+                $subTotal = bcmul((string)$product->price, (string)$quantity, 2);
                 $totalSale = bcadd($totalSale, $subTotal, 2);
 
                 $pivotData[$productId] = [
@@ -95,6 +94,13 @@ class SaleController extends Controller
             $sale->update([
                 'price' => $totalSale,
             ]);
+            Receipt::query()
+                ->create([
+                    'sale_id' => $sale->id,
+                    'price' => $sale->price,
+                    'description' => "Venda Referente a Data: {$date} Para o Cliente {$customer->name}",
+                    'date' => $date,
+                ]);
 
             return $sale;
         });
@@ -124,6 +130,11 @@ class SaleController extends Controller
             ->findOrFail($validated['partner_id']);
         $updatedSale = DB::transaction(function () use ($validated, $sale, $customer) {
             $date = now();
+            $receipt = Receipt::query()
+                ->lockForUpdate()
+                ->where('receipts.sale_id', $sale->id)
+                ->firstOrFail();
+
             $sale->load(['productSales']);
 
             $oldProductIds = collect($sale->productSales)->pluck('id')->toArray();
@@ -157,10 +168,10 @@ class SaleController extends Controller
                 }
                 if ($product->stock_current < $quantity) {
                     throw ValidationException::withMessages([
-                        'items' => "Estoque Insuficiente para o Produto {$productId}. Atual: {$product->stock_current}",
+                        'items' => "Estoque Insuficiente para o Produto {$product->name}. Atual: {$product->stock_current}",
                     ]);
                 }
-                $subtotal = bcmul((string) $product->price, (string) $quantity, 2);
+                $subtotal = bcmul((string)$product->price, (string)$quantity, 2);
                 $totalSale = bcadd($totalSale, $subtotal, 2);
 
                 $pivotData[$productId] = [
@@ -182,6 +193,12 @@ class SaleController extends Controller
                 'partner_id' => $customer->id,
                 'price' => $totalSale,
                 'date_hour' => $date,
+            ]);
+            $receipt->update([
+                'sale_id' => $sale->id,
+                'price' => $sale->price,
+                'description' => "Venda Referente a Data: {$date} Para o Cliente: {$customer->name}",
+                'date' => $date,
             ]);
 
             return $sale;
@@ -218,6 +235,7 @@ class SaleController extends Controller
                 }
             }
             $sale->productSales()->detach();
+            $sale->receipt()->delete();
             $sale->delete();
         });
 

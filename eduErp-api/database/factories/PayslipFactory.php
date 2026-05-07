@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Database\Factories;
 
 use App\Models\Payslip;
@@ -26,7 +28,7 @@ class PayslipFactory extends Factory
             'IRRF' => 5,
             'benefits' => 20,
             'others' => 5,
-            'net_salary' => 1200
+            'net_salary' => 1200,
         ];
     }
 }

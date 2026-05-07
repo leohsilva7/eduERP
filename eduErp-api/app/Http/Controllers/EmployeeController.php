@@ -17,16 +17,14 @@ class EmployeeController extends Controller
     public function index(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'page_size' => ['integer', 'min:1', 'max:10'],
+            'page_size' => ['integer', 'min:1', 'max:50'],
             'page_number' => ['integer', 'min:1'],
         ]);
         $employees = Employee::query()
-            ->with(['payslips:id,date_reference,net_salary'])
+            ->with(['payslips:id,date_reference,net_salary,employee_id'])
             ->paginate(perPage: $validated['page_size'] ?? 10, page: $validated['page_number'] ?? 1);
 
-        return response()->json([
-            'data' => $employees,
-        ]);
+        return response()->json($employees);
     }
 
     /**
@@ -41,7 +39,7 @@ class EmployeeController extends Controller
         return response()->json([
             'message' => 'Funcionário Adicionado com Sucesso!',
             'employee' => $newEmployee,
-        ], 201);
+        ], 201);    
     }
 
     /**

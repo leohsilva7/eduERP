@@ -30,9 +30,7 @@ class PaymentController extends Controller
             ->select(['payments.description', 'payments.payment_date', 'payments.expires_date', 'payments.price', 'payments.status'])
             ->paginate(perPage: $validate['page_size'] ?? 10, page: $validate['page_number'] ?? 1);
 
-        return response()->json([
-            'data' => $payments,
-        ]);
+        return response()->json($payments);
     }
 
     /**

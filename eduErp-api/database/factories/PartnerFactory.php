@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Database\Factories;
 
 use App\Models\Partner;
@@ -25,8 +27,9 @@ class PartnerFactory extends Factory
             'cep' => fake()->postcode(),
             'number' => fake()->numberBetween(1, 1000),
             'street' => fake()->streetName(),
-            'neighborhood' => fake()->paragraph(),
-            'is_supplier' => fake()->numberBetween(0, 1)
+            'state' => fake()->country(),
+            'neighborhood' => fake()->streetName(),
+            'is_supplier' => fake()->numberBetween(0, 1),
         ];
     }
 }

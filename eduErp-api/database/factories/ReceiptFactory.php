@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Database\Factories;
 
 use App\Models\Receipt;
@@ -18,7 +20,10 @@ class ReceiptFactory extends Factory
     public function definition(): array
     {
         return [
-            //
+            'sale_id' => fake()->numberBetween(1, 10),
+            'price' => 100,
+            'description' => fake()->text(),
+            'date' => fake()->date(),
         ];
     }
 }

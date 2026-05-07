@@ -26,9 +26,7 @@ class ProductController extends Controller
             ->with(['partner:id,name'])
             ->paginate(perPage: $validated['per_page'] ?? 10, page: $validated['page_number'] ?? 1);
 
-        return response()->json([
-            'data' => $products,
-        ]);
+        return response()->json($products);
     }
 
     /**

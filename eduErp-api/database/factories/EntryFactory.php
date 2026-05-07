@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Database\Factories;
 
 use App\Models\Entry;
@@ -18,13 +20,13 @@ class EntryFactory extends Factory
     public function definition(): array
     {
         return [
-            'product_id' => fake()->numberBetween(1, 20),
+            'product_id' => fake()->numberBetween(1, 10),
             'date_hour' => fake()->dateTime(),
             'quantity' => fake()->numberBetween(1, 2000),
             'price' => 100,
             'reason' => fake()->text(),
             'is_outflow' => fake()->numberBetween(0, 1),
-            
+
         ];
     }
 }
