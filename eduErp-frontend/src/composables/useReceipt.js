@@ -7,6 +7,7 @@ export function useReceipt() {
   const loading = ref(false);
   const message = ref('');
   const receipts = ref([]);
+  const totalReceipts = ref([]);
   let isActive = true;
   async function getAllReceipts(pageSize, pageNumber) {
     try {
@@ -36,6 +37,22 @@ export function useReceipt() {
       const data = await res.json();
       if (res.status !== 200) throw new Error((message.value = data));
       receipts.value = data;
+    } finally {
+      loading.value = false;
+    }
+  }
+  async function getReceiptsSummary(year, month) {
+    try {
+      loading.value = true;
+      const res = await fetch(`${apiUrl}/summary?year${year}&month=${month}`, {
+        headers: {
+          Accept: 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      const data = await res.json();
+      if (res.status !== 200) throw new Error((message.value = data));
+      totalReceipts.value = data;
     } finally {
       loading.value = false;
     }
@@ -107,5 +124,7 @@ export function useReceipt() {
     createReceipt,
     updateReceipt,
     deleteReceipt,
+    totalReceipts,
+    getReceiptsSummary,
   };
 }

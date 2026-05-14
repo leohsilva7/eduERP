@@ -21,7 +21,7 @@ return new class extends Migration {
                 ->cascadeOnDelete();
             $table->decimal('price');
             $table->text('description');
-            $table->date('date');
+            $table->date('date')->index();
 
             $table->unique(['sale_id', 'date']);
             $table->softDeletes();

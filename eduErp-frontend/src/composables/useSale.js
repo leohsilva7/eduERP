@@ -7,6 +7,7 @@ export function useSale() {
   const loading = ref(false);
   const message = ref('');
   const sales = ref([]);
+  const totalSales = ref([]);
   let isActive = true;
   async function getAllSales(pageSize, pageNumber) {
     try {
@@ -36,6 +37,22 @@ export function useSale() {
       const data = await res.json();
       if (res.status !== 200) throw new Error((message.value = data));
       sales.value = data;
+    } finally {
+      loading.value = false;
+    }
+  }
+  async function getSalesSummary(year, month, day) {
+    try {
+      loading.value = true;
+      const res = await fetch(`${apiUrl}/summary?year=${year}&month=${month}&day=${day}`, {
+        headers: {
+          Accept: 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      const data = await res.json();
+      if (res.status !== 200) throw new Error((message.value = data));
+      totalSales.value = data;
     } finally {
       loading.value = false;
     }

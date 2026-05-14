@@ -33,6 +33,33 @@ class SaleController extends Controller
         return response()->json($sales);
     }
 
+    public function summary(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'year' => ['required', 'integer'],
+            'month' => ['required', 'integer', 'between:1,12'],
+            'day' => ['required', 'integer', 'between:1,30'],
+        ]);
+        $totalDayPrice = Sale::query()
+            ->whereYear('sales.date_hour', $validated['year'])
+            ->whereMonth('sales.date_hour', $validated['month'])
+            ->whereDay('sales.date_hour', $validated['day'])
+            ->sum('sales.price');
+        $totalDaySales = Sale::query()
+            ->whereYear('sales.date_hour', $validated['year'])
+            ->whereMonth('sales.date_hour', $validated['month'])
+            ->whereDay('sales.date_hour', $validated['day'])
+            ->count();
+
+        return response()->json([
+            'year' => (int) $validated['year'],
+            'month' => (int) $validated['month'],
+            'day' => (int) $validated['day'],
+            'totalPrice' => $totalDayPrice,
+            'totalSales' => $totalDaySales,
+        ]);
+    }
+
     /**
      * Store a newly created resource in storage.
      *
@@ -71,7 +98,7 @@ class SaleController extends Controller
                         'items' => "Estoque Insuficiente para o Produto {$product->name}. Atual: {$product->stock_current}",
                     ]);
                 }
-                $subTotal = bcmul((string)$product->price, (string)$quantity, 2);
+                $subTotal = bcmul((string) $product->price, (string) $quantity, 2);
                 $totalSale = bcadd($totalSale, $subTotal, 2);
 
                 $pivotData[$productId] = [
@@ -168,7 +195,7 @@ class SaleController extends Controller
                         'items' => "Estoque Insuficiente para o Produto {$product->name}. Atual: {$product->stock_current}",
                     ]);
                 }
-                $subtotal = bcmul((string)$product->price, (string)$quantity, 2);
+                $subtotal = bcmul((string) $product->price, (string) $quantity, 2);
                 $totalSale = bcadd($totalSale, $subtotal, 2);
 
                 $pivotData[$productId] = [
