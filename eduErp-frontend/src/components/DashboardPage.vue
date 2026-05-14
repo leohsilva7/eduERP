@@ -16,25 +16,30 @@
       <div class="spinner-border text-secondary" role="status"></div>
       <span class="text-center text-secondary">Carregando...</span>
     </div>
-    <div class="container-fluid py-4" v-else>
+    <div
+      class="container-fluid py-4 d-flex flex-column align-items-center justify-content-center"
+      v-else
+    >
       <h1 class="mb-3 text-center">Painel Geral</h1>
       <p class="text-center fs-3">Saldo Mensal: {{ formatter.format(balance.total_balance) }}</p>
-      <p class="text-info fs-4 text-center">Ano/Mês: {{ balance.month }}/{{ balance.year }}</p>
+      <p class="text-info fs-4 text-center">Mês/Ano: {{ balance.month }}/{{ balance.year }}</p>
       <div class="row w-100 justify-content-center g-3">
         <div class="col-12 col-lg-5">
-          <div class="card bg-white border-danger shadow-lg text-center h-100">
+          <div class="card bg-light border-danger shadow-lg text-center h-100">
             <div class="card-header">Pagamentos</div>
             <div class="card-body">
-              <h5 class="card-title">{{ formatter.format(balance.total_payments) }}</h5>
+              <h5 class="card-title text-danger">{{ formatter.format(balance.total_payments) }}</h5>
               <p class="card-text">{{}}</p>
             </div>
           </div>
         </div>
         <div class="col-12 col-lg-5">
-          <div class="card bg-secondary shadow-lg text-center h-100">
-            <div class="card-header">Recebimentos</div>
+          <div class="card bg-dark shadow-lg text-center h-100">
+            <div class="card-header text-white">Recebimentos</div>
             <div class="card-body">
-              <h5 class="card-title">{{ formatter.format(balance.total_receipts) }}</h5>
+              <h5 class="card-title text-success">
+                {{ formatter.format(balance.total_receipts) }}
+              </h5>
               <p class="card-text">{{}}</p>
             </div>
           </div>
