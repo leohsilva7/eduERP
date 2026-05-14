@@ -15,7 +15,7 @@ export function useReceipt() {
       const res = await fetch(`${apiUrl}?page_size=${pageSize}&page_number=${pageNumber}`, {
         headers: {
           Accept: 'application/json',
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${token.value}`,
         },
       });
       const data = await res.json();
@@ -31,7 +31,7 @@ export function useReceipt() {
       const res = await fetch(`${apiUrl}/${id}`, {
         headers: {
           Accept: 'application/json',
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${token.value}`,
         },
       });
       const data = await res.json();
@@ -47,7 +47,7 @@ export function useReceipt() {
       const res = await fetch(`${apiUrl}/summary?year${year}&month=${month}`, {
         headers: {
           Accept: 'application/json',
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${token.value}`,
         },
       });
       const data = await res.json();
@@ -65,7 +65,7 @@ export function useReceipt() {
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${token.value}`,
         },
         body: JSON.stringify(receiptFormData),
       });
@@ -84,7 +84,7 @@ export function useReceipt() {
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${token.value}`,
         },
         body: JSON.stringify(receiptFormData),
       });
@@ -102,7 +102,7 @@ export function useReceipt() {
         method: 'DELETE',
         headers: {
           Accept: 'application/json',
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${token.value}`,
         },
       });
       const data = await res.json();

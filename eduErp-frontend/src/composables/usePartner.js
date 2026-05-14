@@ -14,7 +14,7 @@ export function usePartner() {
       const res = await fetch(`${apiUrl}?page_size=${pageSize}&page_number${pageNumber}`, {
         headers: {
           Accept: 'application/json',
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${token.value}`,
         },
       });
       const data = await res.json();
@@ -30,7 +30,7 @@ export function usePartner() {
       const res = await fetch(`${apiUrl}/${id}`, {
         headers: {
           Accept: 'application/json',
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${token.value}`,
         },
       });
       const data = await res.json();
@@ -48,7 +48,7 @@ export function usePartner() {
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${token.value}`,
         },
         body: JSON.stringify(partnerFormData),
       });
@@ -67,7 +67,7 @@ export function usePartner() {
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${token.value}`,
         },
         body: JSON.stringify(partnerFormData),
       });
@@ -85,7 +85,7 @@ export function usePartner() {
         method: 'DELETE',
         headers: {
           Accept: 'application/json',
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${token.value}`,
         },
       });
       const data = await res.json();

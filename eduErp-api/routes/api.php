@@ -14,7 +14,7 @@ use App\Http\Controllers\ReceiptController;
 use App\Http\Controllers\SaleController;
 use Illuminate\Support\Facades\Route;
 
-Route::fallback(fn() => response()->json([
+Route::fallback(fn () => response()->json([
     'message' => 'Rota Não Encontrada!',
 ], 404));
 // Autenticação

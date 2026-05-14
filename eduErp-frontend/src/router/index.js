@@ -30,6 +30,34 @@ const router = createRouter({
         requiresAuth: true,
       },
     },
+    {
+      path: '/employees',
+      name: 'employees',
+      component: () => import('../views/ListEmployeesView.vue'),
+      meta: {
+        title: 'Funcionários',
+        requiresAuth: true,
+      },
+    },
+    {
+      path: '/employees/create',
+      name: 'createEmployee',
+      component: () => import('../views/CreateEmployeeView.vue'),
+      meta: {
+        title: 'Cadastrar Funcionário',
+        requiresAuth: true,
+      },
+    },
+    {
+      path: '/employees/edit/:id',
+      name: 'editEmployee',
+      component: () => import('../views/EditEmployeeView.vue'),
+      props: true,
+      meta: {
+        title: 'Edição de Funcionário',
+        requiresAuth: true,
+      },
+    },
   ],
 });
 router.beforeEach((to) => {

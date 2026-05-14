@@ -14,7 +14,7 @@ export function useProduct() {
       const res = await fetch(`${apiUrl}?page_size=${pageSize}&${pageNumber}`, {
         headers: {
           Accept: 'application/json',
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${token.value}`,
         },
       });
       const data = await res.json();
@@ -30,7 +30,7 @@ export function useProduct() {
       const res = await fetch(`${apiUrl}/${id}`, {
         headers: {
           Accept: 'application/json',
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${token.value}`,
         },
       });
       const data = await res.json();
@@ -48,7 +48,7 @@ export function useProduct() {
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${token.value}`,
         },
         body: JSON.stringify(productFormData),
       });
@@ -67,7 +67,7 @@ export function useProduct() {
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${token.value}`,
         },
         body: JSON.stringify(productFormData),
       });
@@ -86,7 +86,7 @@ export function useProduct() {
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${token.value}`,
         },
       });
       const data = await res.json();

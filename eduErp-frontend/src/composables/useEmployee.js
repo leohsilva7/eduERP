@@ -14,12 +14,12 @@ export function useEmployee() {
       const res = await fetch(`${apiUrl}?page_size=${pageSize}&page_number=${pageNumber}`, {
         headers: {
           Accept: 'application/json',
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${token.value}`,
         },
       });
       const data = await res.json();
       if (res.status !== 200) throw new Error((message.value = data));
-      employees.value = data.data;
+      employees.value = data;
     } finally {
       loading.value = false;
     }
@@ -30,7 +30,7 @@ export function useEmployee() {
       const res = await fetch(`${apiUrl}/${id}`, {
         headers: {
           Accept: 'application/json',
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${token.value}`,
         },
       });
       const data = await res.json();
@@ -48,7 +48,7 @@ export function useEmployee() {
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${token.value}`,
         },
         body: JSON.stringify(employeeFormData),
       });
@@ -67,7 +67,7 @@ export function useEmployee() {
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${token.value}`,
         },
       });
       const data = await res.json();
@@ -84,7 +84,7 @@ export function useEmployee() {
         method: 'DELETE',
         headers: {
           Accept: 'application/json',
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${token.value}`,
         },
       });
       const data = await res.json();
@@ -105,5 +105,6 @@ export function useEmployee() {
     createEmployee,
     updateEmployee,
     deleteEmployee,
+    employees,
   };
 }

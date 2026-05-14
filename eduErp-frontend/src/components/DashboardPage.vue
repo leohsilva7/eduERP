@@ -1,12 +1,5 @@
 <template>
   <div
-    class="container min-vh-100 d-flex justify-content-center align-items-center flex-column"
-    v-if="loading"
-  >
-    <div class="spinner-border text-secondary" role="status"></div>
-    <span class="text-center text-secondary">Carregando...</span>
-  </div>
-  <div
     class="message-container container d-flex min-vh-100 justify-content-center align-items-center"
     v-if="message"
   >
@@ -14,9 +7,40 @@
       <span>Erro na Requisição: {{ String(message) }}</span>
     </div>
   </div>
-  <div class="d-flex flex-nowrap" v-else>
+  <div class="d-flex min-vh-100" v-else>
     <SidebarComponent />
-    <h1>Teste</h1>
+    <div
+      class="container min-vh-100 d-flex justify-content-center align-items-center flex-column"
+      v-if="loading"
+    >
+      <div class="spinner-border text-secondary" role="status"></div>
+      <span class="text-center text-secondary">Carregando...</span>
+    </div>
+    <div class="container-fluid py-4" v-else>
+      <h1 class="mb-3 text-center">Painel Geral</h1>
+      <p class="text-center fs-3">Saldo Mensal: {{ formatter.format(balance.total_balance) }}</p>
+      <p class="text-info fs-4 text-center">Ano/Mês: {{ balance.month }}/{{ balance.year }}</p>
+      <div class="row w-100 justify-content-center g-3">
+        <div class="col-12 col-lg-5">
+          <div class="card bg-white border-danger shadow-lg text-center h-100">
+            <div class="card-header">Pagamentos</div>
+            <div class="card-body">
+              <h5 class="card-title">{{ formatter.format(balance.total_payments) }}</h5>
+              <p class="card-text">{{}}</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-12 col-lg-5">
+          <div class="card bg-secondary shadow-lg text-center h-100">
+            <div class="card-header">Recebimentos</div>
+            <div class="card-body">
+              <h5 class="card-title">{{ formatter.format(balance.total_receipts) }}</h5>
+              <p class="card-text">{{}}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 <script setup>
@@ -36,6 +60,10 @@ const getPeriod = () => {
 };
 onBeforeMount(async () => {
   getPeriod();
-  console.log(await getBalance(year.value, month.value));
+  await getBalance(year.value, month.value);
+});
+const formatter = new Intl.NumberFormat('pt-BR', {
+  style: 'currency',
+  currency: 'BRL',
 });
 </script>

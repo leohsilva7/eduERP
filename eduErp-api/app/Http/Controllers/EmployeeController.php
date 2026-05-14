@@ -21,7 +21,8 @@ class EmployeeController extends Controller
             'page_number' => ['integer', 'min:1'],
         ]);
         $employees = Employee::query()
-            ->with(['payslips:id,date_reference,net_salary,employee_id'])
+            ->select(['employees.id', 'employees.name', 'employees.salary', 'employees.role', 'employees.hiring_date', 'employees.phone_number'])
+            ->orderByDesc('employees.id')
             ->paginate(perPage: $validated['page_size'] ?? 10, page: $validated['page_number'] ?? 1);
 
         return response()->json($employees);
