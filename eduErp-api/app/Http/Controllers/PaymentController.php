@@ -48,8 +48,8 @@ class PaymentController extends Controller
             ->sum('payments.price');
 
         return response()->json([
-            'year' => (int)$validated['year'],
-            'month' => (int)$validated['month'],
+            'year' => (int) $validated['year'],
+            'month' => (int) $validated['month'],
             'total' => $total,
         ]);
     }

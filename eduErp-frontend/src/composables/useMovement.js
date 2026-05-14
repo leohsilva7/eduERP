@@ -14,7 +14,7 @@ export function useMovement() {
       const res = await fetch(`${apiUrl}?page_size=${pageSize}&page_number=${pageNumber}`, {
         headers: {
           Accept: 'application/json',
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${token.value}`,
         },
       });
       const data = await res.json();
@@ -30,7 +30,7 @@ export function useMovement() {
       const res = await fetch(`${apiUrl}/${id}`, {
         headers: {
           Accept: 'application/json',
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${token.value}`,
         },
       });
       const data = await res.json();
@@ -48,7 +48,7 @@ export function useMovement() {
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${token.value}`,
         },
         body: JSON.stringify(movementFormData),
       });
@@ -68,7 +68,7 @@ export function useMovement() {
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${token.value}`,
         },
         body: JSON.stringify(movementFormData),
       });
@@ -87,7 +87,7 @@ export function useMovement() {
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${token.value}`,
         },
       });
       const data = await res.json();

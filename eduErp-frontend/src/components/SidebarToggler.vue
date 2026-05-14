@@ -9,11 +9,11 @@
       {{ title }}
     </button>
     <div class="collapse" :id="collapseId">
-      <ul class="navbar-toggler list-unstyled fw-normal pb-1">
+      <ul class="navbar-toggler list-group-flush fw-normal pb-1">
         <li v-for="item in links" :key="item.text">
           <a
             href="#"
-            @click.prevent="router.push({ name: routeName })"
+            @click.prevent="router.push({ name: item.routeName })"
             class="text-white d-inline-flex text-decoration-none small rounded mt-2"
           >
             {{ item.text }}

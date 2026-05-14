@@ -40,8 +40,8 @@ class ReceiptController extends Controller
             ->sum('receipts.price');
 
         return response()->json([
-            'year' => (int)$validated['year'],
-            'month' => (int)$validated['month'],
+            'year' => (int) $validated['year'],
+            'month' => (int) $validated['month'],
             'total' => $total,
         ]);
     }
