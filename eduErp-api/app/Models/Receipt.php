@@ -12,5 +12,8 @@ class Receipt extends Model
 {
     use HasFactory, SoftDeletes;
 
-    protected $guarded = [];
+    protected $guarded = [
+        'created_at',
+        'updated_at'
+    ];
 }

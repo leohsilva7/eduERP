@@ -14,7 +14,10 @@ class Sale extends Model
 {
     use SoftDeletes, HasFactory;
 
-    protected $guarded = [];
+    protected $guarded = [
+        'created_at',
+        'updated_at'
+    ];
 
     protected $casts = [
         'date_hour' => 'datetime',

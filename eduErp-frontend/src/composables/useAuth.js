@@ -3,7 +3,7 @@ import { onUnmounted, ref } from 'vue';
 
 export function useAuth() {
   const { token, saveToken, clearToken } = authToken();
-  const apiUrl = '127.0.0.1:8000/api/v1/auth';
+  const apiUrl = 'http://127.0.0.1:8000/api/v1/auth';
   const loading = ref(false);
   const message = ref('');
   let isActive = true;
@@ -57,6 +57,7 @@ export function useAuth() {
       });
       const data = await res.json();
       if (res.status !== 204) throw new Error((message.value = data));
+      clearToken();
       message.value = 'Deslogado com Sucesso!';
     } finally {
       loading.value = false;

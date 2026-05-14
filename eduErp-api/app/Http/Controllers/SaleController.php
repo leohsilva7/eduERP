@@ -45,12 +45,6 @@ class SaleController extends Controller
             ->findOrFail($validated['partner_id']);
         $newSale = DB::transaction(function () use ($validated, $customer) {
             $date = now();
-            $sale = Sale::query()
-                ->create([
-                    'partner_id' => $customer->id,
-                    'date_hour' => $date,
-                    'price' => 0,
-                ]);
             $productIds = collect($validated['items'])->pluck('product_id')->toArray();
 
             $products = Product::query()
@@ -87,13 +81,16 @@ class SaleController extends Controller
                 ];
                 $product->stock_current -= $quantity;
             }
+            $sale = Sale::query()
+                ->create([
+                    'partner_id' => $customer->id,
+                    'date_hour' => $date,
+                    'price' => $totalSale,
+                ]);
             $sale->productSales()->sync($pivotData);
             foreach ($products as $product) {
                 $product->save();
             }
-            $sale->update([
-                'price' => $totalSale,
-            ]);
             Receipt::query()
                 ->create([
                     'sale_id' => $sale->id,

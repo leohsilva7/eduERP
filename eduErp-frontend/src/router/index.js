@@ -21,10 +21,19 @@ const router = createRouter({
         requiresAuth: false,
       },
     },
+    {
+      path: '/dashboard',
+      name: 'dashboard',
+      component: () => import('../views/DashboardView.vue'),
+      meta: {
+        title: 'Dashboard',
+        requiresAuth: true,
+      },
+    },
   ],
 });
 router.beforeEach((to) => {
-  if (!localStorage.getItem('token') && to.meta.requiresAuth) {
+  if (to.meta.requiresAuth && !localStorage.getItem('token')) {
     return { name: 'root' };
   }
 });
