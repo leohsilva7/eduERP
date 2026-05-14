@@ -44,7 +44,7 @@ class EntryController extends Controller
         $validated = $request->validated();
         $responseMessage = 'Movimentação Adicionada com Sucesso!';
         $newEntry = DB::transaction(function () use ($validated, &$responseMessage) {
-            $quantity = (int)$validated['quantity'];
+            $quantity = (int) $validated['quantity'];
             $isOutflow = $validated['is_outflow'] ?? false;
             $product = Product::query()
                 ->lockForUpdate()
@@ -54,7 +54,7 @@ class EntryController extends Controller
                     'quantity' => "Estoque Insuficiente. Estoque Atual: {$product->stock_current}",
                 ]);
             }
-            $validated['price'] = bcmul((string)$product->price, (string)$validated['quantity'], 2);
+            $validated['price'] = bcmul((string) $product->price, (string) $validated['quantity'], 2);
             $entry = Entry::query()
                 ->create($validated);
             if ($isOutflow) {
@@ -100,13 +100,13 @@ class EntryController extends Controller
         $responseMessage = 'Movimentação Atualizada com Sucesso!';
         $updatedEntry = DB::transaction(function () use ($validated, $movement, &$responseMessage) {
             // Pega os valores da movimentação antes de ser atualizada
-            $oldQuantity = (int)$movement->getOriginal('quantity');
-            $wasOutflow = (bool)$movement->getOriginal('is_outflow');
+            $oldQuantity = (int) $movement->getOriginal('quantity');
+            $wasOutflow = (bool) $movement->getOriginal('is_outflow');
             $oldProductId = $movement->getOriginal('product_id');
 
             // Mapeia os Valores que vão ser usados para atualizar o registro de movimentação
-            $newQuantity = (int)$validated['quantity'];
-            $isOutflow = (bool)$validated['is_outflow'] ?? false;
+            $newQuantity = (int) $validated['quantity'];
+            $isOutflow = (bool) $validated['is_outflow'] ?? false;
             $newProductId = $validated['product_id'];
 
             $oldProduct = Product::query()
@@ -142,7 +142,7 @@ class EntryController extends Controller
             $productToUpdate->save();
 
             // Salva as alterações na movimentação
-            $validated['price'] = bcmul((string)$productToUpdate->price, (string)$validated['quantity'], 2);
+            $validated['price'] = bcmul((string) $productToUpdate->price, (string) $validated['quantity'], 2);
             $movement->update($validated);
 
             // Válida se bateu no estoque mínimo

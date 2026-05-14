@@ -17,7 +17,11 @@ class Payment extends Model
 {
     use HasFactory, SoftDeletes;
 
-    protected $guarded = [];
+    protected $guarded = [
+        'updated_at',
+        'created_at',
+        'deleted_at',
+    ];
 
     protected $casts = [
         'status' => PaymentStatus::class,

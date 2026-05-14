@@ -7,6 +7,7 @@ namespace App\Http\Controllers;
 use App\Enums\PaymentStatus;
 use App\Http\Requests\PaymentRequest;
 use App\Models\Payment;
+use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Throwable;
@@ -31,6 +32,26 @@ class PaymentController extends Controller
             ->paginate(perPage: $validate['page_size'] ?? 10, page: $validate['page_number'] ?? 1);
 
         return response()->json($payments);
+    }
+
+    public function summary(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'year' => ['required', 'integer'],
+            'month' => ['required', 'integer', 'between:1,12'],
+        ]);
+        $startDate = Carbon::create($validated['year'], $validated['month']);
+        $endDate = $startDate->copy()->endOfMonth();
+
+        $total = Payment::query()
+            ->whereBetween('payments.payment_date', [$startDate, $endDate])
+            ->sum('payments.price');
+
+        return response()->json([
+            'year' => (int)$validated['year'],
+            'month' => (int)$validated['month'],
+            'total' => $total,
+        ]);
     }
 
     /**

@@ -22,7 +22,7 @@ class ProductFactory extends Factory
         return [
             'partner_id' => fake()->numberBetween(1, 10),
             'name' => fake()->name(),
-            'code' => fake()->unique()->paragraph(),
+            'code' => fake()->unique()->shuffleString('asdfkasdfnasdfnjwefjwejawf3241'),
             'description' => fake()->text(),
             'stock_min' => fake()->numberBetween(10, 100),
             'stock_max' => fake()->numberBetween(1000, 10000),

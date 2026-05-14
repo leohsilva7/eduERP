@@ -5,6 +5,7 @@ export function usePayment() {
   const apiUrl = 'http://127.0.0.1:8000/api/v1/payments';
   const { token } = authToken();
   const payments = ref([]);
+  const totalSummary = ref([]);
   const loading = ref(false);
   const message = ref('');
   let isActive = true;
@@ -36,6 +37,22 @@ export function usePayment() {
       const data = await res.json();
       if (res.status !== 200) throw new Error((message.value = data));
       payments.value = data;
+    } finally {
+      loading.value = false;
+    }
+  }
+  async function getPaymentSummary(year, month) {
+    try {
+      loading.value = true;
+      const res = await fetch(`${apiUrl}/summary?year=${year}&month=${month}`, {
+        headers: {
+          Accept: 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      const data = await res.json();
+      if (res.status !== 200) throw new Error((message.value = data));
+      totalSummary.value = data;
     } finally {
       loading.value = false;
     }
@@ -101,10 +118,13 @@ export function usePayment() {
   return {
     loading,
     message,
+    payments,
     getAllPayments,
     getPaymentById,
     createPayment,
     updatePayment,
     deletePayment,
+    totalSummary,
+    getPaymentSummary,
   };
 }

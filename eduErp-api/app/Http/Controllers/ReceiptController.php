@@ -28,6 +28,24 @@ class ReceiptController extends Controller
         return response()->json($receipts);
     }
 
+    public function summary(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'year' => ['required', 'integer'],
+            'month' => ['required', 'integer', 'between:1,12'],
+        ]);
+        $total = Receipt::query()
+            ->whereYear('receipts.date', $validated['year'])
+            ->whereMonth('receipts.date', $validated['month'])
+            ->sum('receipts.price');
+
+        return response()->json([
+            'year' => (int)$validated['year'],
+            'month' => (int)$validated['month'],
+            'total' => $total,
+        ]);
+    }
+
     /**
      * Store a newly created resource in storage.
      */

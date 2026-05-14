@@ -8,7 +8,7 @@
             <div class="card">
               <div class="card-body shadow-lg">
                 <div v-if="message" class="alert alert-info" role="alert">
-                  <span>{{ message }}</span>
+                  <span>{{ String(message) }}</span>
                 </div>
                 <form @submit.prevent="loginFunction" method="post">
                   <label class="form-label" for="email-id">Email: </label>

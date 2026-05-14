@@ -39,7 +39,7 @@ class EmployeeController extends Controller
         return response()->json([
             'message' => 'Funcionário Adicionado com Sucesso!',
             'employee' => $newEmployee,
-        ], 201);    
+        ], 201);
     }
 
     /**

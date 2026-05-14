@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Database\Factories;
 
 use App\Models\Sale;
@@ -20,7 +22,7 @@ class SaleFactory extends Factory
         return [
             'partner_id' => fake()->numberBetween(1, 10),
             'date_hour' => fake()->dateTime(),
-            'price' => 100
+            'price' => 100,
         ];
     }
 }

@@ -14,9 +14,10 @@ class Employee extends Model
     use HasFactory, SoftDeletes;
 
     protected $guarded = [];
+
     protected $casts = [
         'birth_date' => 'date',
-        'hiring_date' => 'date'
+        'hiring_date' => 'date',
     ];
 
     // Um Funcionário tem muitas folhas de pagamento 1:N
