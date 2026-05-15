@@ -1,17 +1,8 @@
 <script setup>
-import router from '@/router/index.js';
 import SidebarToggler from '@/components/SidebarToggler.vue';
 </script>
 <template>
   <div class="sidebar flex-shrink-0 p-3 bg-secondary">
-    <a
-      href="#"
-      @click.prevent="router.push({ name: 'dashboard' })"
-      class="d-flex align-items-center pb-3 mb-3 text-white text-decoration-none border-bottom"
-    >
-      <span>E</span>
-      <span class="fs-5 fw-bold">EduERP</span>
-    </a>
     <ul class="list-unstyled ps-0">
       <SidebarToggler
         title="Financeiro"
