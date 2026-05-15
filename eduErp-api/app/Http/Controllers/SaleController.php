@@ -9,6 +9,7 @@ use App\Models\Partner;
 use App\Models\Product;
 use App\Models\Receipt;
 use App\Models\Sale;
+use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -22,15 +23,16 @@ class SaleController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        $validated = $request->validate([
-            'page_size' => ['integer', 'min:1', 'max:50'],
-            'page_number' => ['integer', 'min:1'],
-        ]);
+        $pageSize = $request->query('page_size') > 50 ? 50 : $request->query('page_size') ?? 10;
+        $pageNumber = $request->query('page_number') ?? 1;
         $sales = Sale::query()
-            ->with(['productSales'])
-            ->paginate(perPage: $validated['page_size'] ?? 10, page: $validated['page_number'] ?? 1);
+            ->with(['productSales:partner_id,name,code,stock_min,stock_max,stock_current,price'])
+            ->select(['sales.id', 'sales.partner_id', 'sales.date_hour', 'sales.price'])
+            ->paginate(perPage: $pageSize, page: $pageNumber);
 
-        return response()->json($sales);
+        return response()->json([
+            $sales,
+        ]);
     }
 
     public function summary(Request $request): JsonResponse
@@ -40,23 +42,21 @@ class SaleController extends Controller
             'month' => ['required', 'integer', 'between:1,12'],
             'day' => ['required', 'integer', 'between:1,30'],
         ]);
-        $totalDayPrice = Sale::query()
-            ->whereYear('sales.date_hour', $validated['year'])
-            ->whereMonth('sales.date_hour', $validated['month'])
-            ->whereDay('sales.date_hour', $validated['day'])
-            ->sum('sales.price');
-        $totalDaySales = Sale::query()
-            ->whereYear('sales.date_hour', $validated['year'])
-            ->whereMonth('sales.date_hour', $validated['month'])
-            ->whereDay('sales.date_hour', $validated['day'])
-            ->count();
+        $date = Carbon::create($validated['year'], $validated['month'], $validated['day']);
+        $startOfDay = $date->startOfDay()->toDateTimeString();
+        $endOfDay = $date->clone()->endOfDay()->toDateTimeString();
+
+        $stats = Sale::query()
+            ->whereBetween('date_hour', [$startOfDay, $endOfDay])
+            ->selectRaw('COUNT(id) as total_sales, COALESCE(SUM(price), 0) as total_price')
+            ->first();
 
         return response()->json([
             'year' => (int) $validated['year'],
             'month' => (int) $validated['month'],
             'day' => (int) $validated['day'],
-            'totalPrice' => $totalDayPrice,
-            'totalSales' => $totalDaySales,
+            'totalPrice' => $stats->total_price,
+            'totalSales' => $stats->total_sales,
         ]);
     }
 
