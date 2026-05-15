@@ -26,8 +26,7 @@ class Sale extends Model
     public function productSales(): BelongsToMany
     {
         return $this->belongsToMany(Product::class, 'product_sale', 'sale_id', 'product_id')
-            ->withPivot(['date_hour', 'unit_value', 'quantity'])
-            ->withTimestamps();
+            ->withPivot(['unit_value', 'quantity']);
     }
 
     public function receipt(): HasOne
