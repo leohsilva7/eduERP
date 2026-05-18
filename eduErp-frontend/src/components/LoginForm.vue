@@ -15,7 +15,6 @@
                   <input
                     type="email"
                     class="form-control mb-3"
-                    name=""
                     id="email-id"
                     v-model="formData.email"
                     required
@@ -27,7 +26,6 @@
                   <input
                     type="password"
                     class="form-control mb-3"
-                    name=""
                     id="password-id"
                     v-model="formData.password"
                     required

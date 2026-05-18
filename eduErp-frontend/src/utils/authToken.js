@@ -1,4 +1,4 @@
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 
 export function authToken() {
   const token = ref(localStorage.getItem('token'));
@@ -13,5 +13,17 @@ export function authToken() {
     localStorage.removeItem('token');
     isAuthenticated.value = false;
   };
-  return { token, isAuthenticated, saveToken, clearToken };
+  const decodedToken = computed(() => {
+    const base64Url = token.value.split('.')[1];
+    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+    const jsonPayload = decodeURIComponent(
+      window
+        .atob(base64)
+        .split('')
+        .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+        .join(''),
+    );
+    return JSON.parse(jsonPayload);
+  });
+  return { token, isAuthenticated, saveToken, clearToken, decodedToken };
 }

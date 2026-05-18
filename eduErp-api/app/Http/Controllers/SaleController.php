@@ -10,6 +10,7 @@ use App\Models\Product;
 use App\Models\Receipt;
 use App\Models\Sale;
 use Carbon\Carbon;
+use Dedoc\Scramble\Attributes\QueryParameter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -21,6 +22,8 @@ class SaleController extends Controller
     /**
      * Display a listing of the resource.
      */
+    #[QueryParameter('page_size', type: 'int', example: 10)]
+    #[QueryParameter('page_number', type: 'int', example: 1)]
     public function index(Request $request): JsonResponse
     {
         $pageSize = $request->query('page_size') > 50 ? 50 : $request->query('page_size') ?? 10;
@@ -52,9 +55,9 @@ class SaleController extends Controller
             ->first();
 
         return response()->json([
-            'year' => (int) $validated['year'],
-            'month' => (int) $validated['month'],
-            'day' => (int) $validated['day'],
+            'year' => (int)$validated['year'],
+            'month' => (int)$validated['month'],
+            'day' => (int)$validated['day'],
             'totalPrice' => $stats->total_price,
             'totalSales' => $stats->total_sales,
         ]);
@@ -98,7 +101,7 @@ class SaleController extends Controller
                         'items' => "Estoque Insuficiente para o Produto {$product->name}. Atual: {$product->stock_current}",
                     ]);
                 }
-                $subTotal = bcmul((string) $product->price, (string) $quantity, 2);
+                $subTotal = bcmul((string)$product->price, (string)$quantity, 2);
                 $totalSale = bcadd($totalSale, $subTotal, 2);
 
                 $pivotData[$productId] = [
@@ -195,7 +198,7 @@ class SaleController extends Controller
                         'items' => "Estoque Insuficiente para o Produto {$product->name}. Atual: {$product->stock_current}",
                     ]);
                 }
-                $subtotal = bcmul((string) $product->price, (string) $quantity, 2);
+                $subtotal = bcmul((string)$product->price, (string)$quantity, 2);
                 $totalSale = bcadd($totalSale, $subtotal, 2);
 
                 $pivotData[$productId] = [

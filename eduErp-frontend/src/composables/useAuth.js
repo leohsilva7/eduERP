@@ -47,7 +47,7 @@ export function useAuth() {
   async function logout() {
     try {
       loading.value = true;
-      const res = await fetch(`${apiUrl}/logout`, {
+      await fetch(`${apiUrl}/logout`, {
         method: 'POST',
         headers: {
           Accept: 'application/json',
@@ -55,8 +55,6 @@ export function useAuth() {
           Authorization: `Bearer ${token.value}`,
         },
       });
-      const data = await res.json();
-      if (res.status !== 204) throw new Error((message.value = data));
       clearToken();
       message.value = 'Deslogado com Sucesso!';
     } finally {
