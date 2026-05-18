@@ -21,7 +21,10 @@
       <div class="table-responsive p-4" v-else>
         <div class="d-flex justify-content-sm-between align-items-center">
           <h1>Gerenciamento de Funcionários</h1>
-          <button @click.prevent="router.push({ name: 'createEmployee' })" class="btn btn-primary">
+          <button
+            @click.prevent="router.push({ name: 'createEmployee' })"
+            class="btn btn-secondary"
+          >
             Cadastrar Funcionário
           </button>
         </div>
@@ -43,10 +46,7 @@
           <tbody>
             <tr v-for="employee in employees.data" :key="employee.id">
               <th scope="row">{{ employee.id }}</th>
-              <td
-                style="cursor: pointer"
-                @click.prevent="router.push({ name: 'editEmployee', params: { id: employee.id } })"
-              >
+              <td>
                 {{ employee.name }}
               </td>
               <td>{{ employee.phone_number }}</td>
@@ -55,9 +55,65 @@
               <td>
                 {{ employee.role.length > 50 ? employee.role.slice(0, 50) + '...' : employee.role }}
               </td>
+              <td>
+                <div class="actions d-flex gap-2">
+                  <button
+                    class="btn btn-info text-white"
+                    @click.prevent="showEmployeeDetails(employee.id)"
+                  >
+                    Detalhes
+                  </button>
+                  <button class="btn btn-danger" @click="deleteEmployeeFunction(employee.id)">
+                    Excluir
+                  </button>
+                </div>
+              </td>
             </tr>
           </tbody>
         </table>
+        <div class="modal fade show d-block" v-if="showModal" tabindex="-1">
+          <div class="modal-dialog">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h3 class="modal-title fs-5" id="details-modal-label">Detalhes do Funcionário</h3>
+                <button
+                  class="btn-close"
+                  @click.prevent="showModal = false"
+                  aria-label="Close modal"
+                ></button>
+              </div>
+              <div class="modal-body">
+                <h4>Nome: {{ employeeById.name }}</h4>
+                <p>
+                  Salário:
+                  <span class="text-success">{{ formatter.format(employeeById.salary) }}</span>
+                </p>
+                <p>Cargo: {{ employeeById.role }}</p>
+                <p>Número de Telefone: {{ employeeById.phone_number }}</p>
+                <p>Cep: {{ employeeById.cep }}</p>
+                <p>Número da Residência: {{ employeeById.number }}</p>
+                <p>Complemento: {{ employeeById.complement }}</p>
+                <p>Rua: {{ employeeById.street }}</p>
+                <p>Bairro: {{ employeeById.neighborhood }}</p>
+                <p>Estado: {{ employeeById.state }}</p>
+                <p>Data de Nascimento: {{ employeeById.birth_date }}</p>
+                <p>Data de Contratação: {{ employeeById.hiring_date }}</p>
+              </div>
+              <div class="modal-footer">
+                <button class="btn btn-danger" @click.prevent="showModal = false">Fechar</button>
+                <button
+                  class="btn btn-secondary"
+                  @click.prevent="
+                    router.push({ name: 'editEmployee', params: { id: employeeById.id } })
+                  "
+                >
+                  Editar
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div v-if="showModal" class="modal-backdrop fade show"></div>
         <nav aria-label="Paginação da Tabela">
           <ul class="pagination">
             <li class="page-item" :class="{ disabled: paginationNumber === 1 }">
@@ -79,7 +135,16 @@ import { computed, onBeforeMount, ref } from 'vue';
 import router from '@/router/index.js';
 import NavbarComponent from '@/components/NavbarComponent.vue';
 
-const { loading, message, getAllEmployees, employees } = useEmployee();
+const {
+  loading,
+  message,
+  getAllEmployees,
+  employees,
+  getEmployeeById,
+  employeeById,
+  deleteEmployee,
+} = useEmployee();
+const showModal = ref(false);
 onBeforeMount(async () => {
   await getAllEmployees(5, 1);
 });
@@ -109,4 +174,13 @@ const formatter = new Intl.NumberFormat('pt-BR', {
   style: 'currency',
   currency: 'BRL',
 });
+const showEmployeeDetails = async (employeeId) => {
+  showModal.value = true;
+  if (showModal.value) {
+    console.log(await getEmployeeById(employeeId));
+  }
+};
+const deleteEmployeeFunction = async (employeeById) => {
+  await deleteEmployee(employeeById);
+};
 </script>

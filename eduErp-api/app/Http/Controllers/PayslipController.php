@@ -40,6 +40,7 @@ class PayslipController extends Controller
                 'payslips.IRRF',
                 'payslips.benefits',
                 'payslips.others',
+                'payslips.employee_id',
                 'payslips.net_salary')
             ->paginate(perPage: $validated['page_size'] ?? 10, page: $validated['page_number'] ?? 1);
 

@@ -4,6 +4,7 @@ import { onUnmounted, ref } from 'vue';
 export function useEmployee() {
   const apiUrl = 'http://127.0.0.1:8000/api/v1/employees';
   const employees = ref([]);
+  const employeeById = ref([]);
   const loading = ref(false);
   const message = ref('');
   let isActive = true;
@@ -35,7 +36,7 @@ export function useEmployee() {
       });
       const data = await res.json();
       if (res.status !== 200) throw new Error((message.value = data));
-      employees.value = data;
+      employeeById.value = data;
     } finally {
       loading.value = false;
     }
@@ -69,6 +70,7 @@ export function useEmployee() {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token.value}`,
         },
+        body: JSON.stringify(employeeFormData),
       });
       const data = await res.json();
       if (res.status !== 200) throw new Error((message.value = data));
@@ -89,7 +91,6 @@ export function useEmployee() {
       });
       const data = await res.json();
       if (res.status !== 200) throw new Error((message.value = data));
-      message.value = 'Funcionário Deletado com Sucesso!';
     } finally {
       loading.value = false;
     }
@@ -106,5 +107,6 @@ export function useEmployee() {
     updateEmployee,
     deleteEmployee,
     employees,
+    employeeById,
   };
 }

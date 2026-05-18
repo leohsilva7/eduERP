@@ -24,14 +24,14 @@ class EmployeeFactory extends Factory
             'salary' => 1000.00,
             'birth_date' => fake()->date(),
             'hiring_date' => fake()->date(),
-            'role' => fake()->paragraph(),
+            'role' => fake()->shuffleString('asdfnjasnjdfjnasf2weuf'),
             'phone_number' => fake()->phoneNumber(),
             'cep' => fake()->postcode(),
             'number' => fake()->numberBetween(1, 1000),
             'complement' => 'Casa',
             'street' => fake()->streetName(),
             'neighborhood' => fake()->streetName(),
-            'state' => fake()->paragraph(),
+            'state' => fake()->shuffleString('sdfasdjfasndf'),
         ];
     }
 }
