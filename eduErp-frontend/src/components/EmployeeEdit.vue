@@ -125,13 +125,14 @@
                         v-model="formData.state"
                         required
                       />
-                      <div>
+                      <div class="d-flex justify-content-between">
+                        <button class="btn btn-warning">Voltar</button>
                         <button
                           type="submit"
                           class="btn btn-primary"
                           :disabled="loading || !formValid"
                         >
-                          {{ loading ? 'Carregando...' : 'Criar' }}
+                          {{ loading ? 'Carregando...' : 'Atualizar' }}
                         </button>
                       </div>
                     </form>

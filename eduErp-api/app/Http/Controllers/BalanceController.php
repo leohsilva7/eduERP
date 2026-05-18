@@ -10,7 +10,7 @@ use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-class BalanceController extends Controller
+final class BalanceController extends Controller
 {
     public function __invoke(Request $request): JsonResponse
     {
@@ -27,11 +27,11 @@ class BalanceController extends Controller
         $totalPayments = Payment::query()
             ->whereBetween('payments.payment_date', [$startDate, $endDate])
             ->sum('payments.price');
-        $totalBalance = bcsub((string) $totalReceipts, (string) $totalPayments, 2);
+        $totalBalance = bcsub((string)$totalReceipts, (string)$totalPayments, 2);
 
         return response()->json([
-            'year' => (int) $validated['year'],
-            'month' => (int) $validated['month'],
+            'year' => (int)$validated['year'],
+            'month' => (int)$validated['month'],
             'data_range' => [
                 'start' => $startDate->toIso8601String(),
                 'end' => $endDate->toIso8601String(),

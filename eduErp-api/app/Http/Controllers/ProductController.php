@@ -11,7 +11,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Throwable;
 
-class ProductController extends Controller
+final class ProductController extends Controller
 {
     /**
      * Display a listing of the resource.

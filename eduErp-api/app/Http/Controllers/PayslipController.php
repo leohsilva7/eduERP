@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Throwable;
 
-class PayslipController extends Controller
+final class PayslipController extends Controller
 {
     /**
      * Display a listing of the resource.

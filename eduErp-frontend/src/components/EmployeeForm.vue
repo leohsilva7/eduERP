@@ -133,7 +133,8 @@
                         v-model="formData.state"
                         required
                       />
-                      <div>
+                      <div class="d-flex justify-content-between" @click.prevent="router.back()">
+                        <button type="button" class="btn btn-warning">Voltar</button>
                         <button
                           type="submit"
                           class="btn btn-primary"

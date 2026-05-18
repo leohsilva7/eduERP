@@ -10,7 +10,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Throwable;
 
-class PartnerController extends Controller
+final class PartnerController extends Controller
 {
     /**
      * Display a listing of the resource.

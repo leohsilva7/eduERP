@@ -10,7 +10,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Throwable;
 
-class ReceiptController extends Controller
+final class ReceiptController extends Controller
 {
     /**
      * Display a listing of the resource.
@@ -40,8 +40,8 @@ class ReceiptController extends Controller
             ->sum('receipts.price');
 
         return response()->json([
-            'year' => (int) $validated['year'],
-            'month' => (int) $validated['month'],
+            'year' => (int)$validated['year'],
+            'month' => (int)$validated['month'],
             'total' => $total,
         ]);
     }

@@ -14,9 +14,10 @@ use App\Http\Controllers\ReceiptController;
 use App\Http\Controllers\SaleController;
 use Illuminate\Support\Facades\Route;
 
-Route::fallback(fn () => response()->json([
-    'message' => 'Rota Não Encontrada!',
-], 404));
+Route::fallback(
+    fn () => response()->json([
+        'message' => 'Rota Não Encontrada!',
+    ], 404));
 // Autenticação
 Route::prefix('/v1/auth')->group(function () {
     Route::post('/register', [AuthController::class, 'register']);

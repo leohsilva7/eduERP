@@ -96,8 +96,13 @@
                 <p>Rua: {{ employeeById.street }}</p>
                 <p>Bairro: {{ employeeById.neighborhood }}</p>
                 <p>Estado: {{ employeeById.state }}</p>
-                <p>Data de Nascimento: {{ employeeById.birth_date }}</p>
-                <p>Data de Contratação: {{ employeeById.hiring_date }}</p>
+                <p>
+                  Data de Nascimento: {{ dateFormatter.format(new Date(employeeById.birth_date)) }}
+                </p>
+                <p>
+                  Data de Contratação:
+                  {{ dateFormatter.format(new Date(employeeById.hiring_date)) }}
+                </p>
               </div>
               <div class="modal-footer">
                 <button class="btn btn-danger" @click.prevent="showModal = false">Fechar</button>

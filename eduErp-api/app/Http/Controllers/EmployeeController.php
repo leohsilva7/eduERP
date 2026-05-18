@@ -9,7 +9,7 @@ use App\Models\Employee;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-class EmployeeController extends Controller
+final class EmployeeController extends Controller
 {
     /**
      * Display a listing of the resource.
