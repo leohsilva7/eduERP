@@ -76,16 +76,17 @@ final class PayslipController extends Controller
             );
             $validated['base_salary'] = $employee->salary;
             $validated['net_salary'] = $netSalary;
+            $payslipArray = collect($validated)->except(['payment_date', 'expires_date'])->toArray();
             $payslip = Payslip::query()
-                ->create($validated);
+                ->create($payslipArray);
             Payment::query()
                 ->create([
-                    'payments.payslip_id' => $payslip->getKey(),
-                    'payments.payment_date' => $validated['payment_date'],
-                    'payments.expires_date' => $validated['expires_date'],
-                    'payments.price' => $netSalary,
-                    'payments.description' => "Conta Referente ao Pagamento do Salário do Funcionário {$employee->name} do Mês {$validated['date_reference']}",
-                    'payments.status' => PaymentStatus::PENDING,
+                    'payslip_id' => $payslip->getKey(),
+                    'payment_date' => $validated['payment_date'],
+                    'expires_date' => $validated['expires_date'],
+                    'price' => $netSalary,
+                    'description' => "Conta Referente ao Pagamento do Salário do Funcionário {$employee->name} do Mês {$validated['date_reference']}",
+                    'status' => PaymentStatus::PENDING,
                 ]);
 
             return $payslip;

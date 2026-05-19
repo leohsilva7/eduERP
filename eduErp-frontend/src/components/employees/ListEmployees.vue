@@ -92,7 +92,7 @@
                 <p>Número de Telefone: {{ employeeById.phone_number }}</p>
                 <p>Cep: {{ employeeById.cep }}</p>
                 <p>Número da Residência: {{ employeeById.number }}</p>
-                <p>Complemento: {{ employeeById.complement }}</p>
+                <p>Complemento: {{ employeeById?.complement }}</p>
                 <p>Rua: {{ employeeById.street }}</p>
                 <p>Bairro: {{ employeeById.neighborhood }}</p>
                 <p>Estado: {{ employeeById.state }}</p>

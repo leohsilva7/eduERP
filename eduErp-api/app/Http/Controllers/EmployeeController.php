@@ -28,6 +28,17 @@ final class EmployeeController extends Controller
         return response()->json($employees);
     }
 
+    public function options(Request $request): JsonResponse
+    {
+        $query = Employee::query()
+            ->select('employees.id', 'employees.name');
+        $queryInput = $request->query('q');
+        if ($queryInput) {
+            $query->where('employees.name', 'like', "%{$queryInput}%");
+        }
+        return response()->json($query->get());
+    }
+
     /**
      * Store a newly created resource in storage.
      */

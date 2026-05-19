@@ -1,14 +1,6 @@
 <template>
   <div class="page w-100 h-100">
     <NavbarComponent />
-    <div
-      class="message-container container d-flex min-vh-100 justify-content-center align-items-center"
-      v-if="message"
-    >
-      <div class="alert alert-info" role="alert">
-        <span>Erro na Requisição: {{ String(message) }}</span>
-      </div>
-    </div>
     <div class="d-flex min-vh-100">
       <SidebarComponent />
       <div class="container-fluid">
@@ -133,8 +125,14 @@
                         v-model="formData.state"
                         required
                       />
-                      <div class="d-flex justify-content-between" @click.prevent="router.back()">
-                        <button type="button" class="btn btn-warning">Voltar</button>
+                      <div class="d-flex justify-content-between">
+                        <button
+                          type="button"
+                          @click.prevent="router.back()"
+                          class="btn btn-warning"
+                        >
+                          Voltar
+                        </button>
                         <button
                           type="submit"
                           class="btn btn-primary"

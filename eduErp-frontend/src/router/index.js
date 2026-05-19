@@ -33,7 +33,7 @@ const router = createRouter({
     {
       path: '/employees',
       name: 'employees',
-      component: () => import('../views/ListEmployeesView.vue'),
+      component: () => import('../views/employees/ListEmployeesView.vue'),
       meta: {
         title: 'Funcionários',
         requiresAuth: true,
@@ -42,7 +42,7 @@ const router = createRouter({
     {
       path: '/employees/create',
       name: 'createEmployee',
-      component: () => import('../views/CreateEmployeeView.vue'),
+      component: () => import('../views/employees/CreateEmployeeView.vue'),
       meta: {
         title: 'Cadastrar Funcionário',
         requiresAuth: true,
@@ -51,10 +51,38 @@ const router = createRouter({
     {
       path: '/employees/edit/:id',
       name: 'editEmployee',
-      component: () => import('../views/EditEmployeeView.vue'),
+      component: () => import('../views/employees/EditEmployeeView.vue'),
       props: true,
       meta: {
         title: 'Edição de Funcionário',
+        requiresAuth: true,
+      },
+    },
+    {
+      path: '/payslips',
+      name: 'payslips',
+      component: () => import('../views/payslips/ListPayslipsView.vue'),
+      meta: {
+        title: 'Holerites',
+        requiresAuth: true,
+      },
+    },
+    {
+      path: '/payslips/create',
+      name: 'createPayslip',
+      component: () => import('../views/payslips/CreatePayslipView.vue'),
+      meta: {
+        title: 'Gerar Holerite',
+        requiresAuth: true,
+      },
+    },
+    {
+      path: '/payslips/edit/:id',
+      name: 'editPayslip',
+      component: () => import('../views/payslips/EditPayslip.vue'),
+      props: true,
+      meta: {
+        title: 'Edição de Holerite',
         requiresAuth: true,
       },
     },
