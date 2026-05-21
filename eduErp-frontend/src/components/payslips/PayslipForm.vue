@@ -229,7 +229,7 @@ const handleInput = () => {
   clearTimeout(debounceTimer);
   debounceTimer = setTimeout(() => {
     fetchEmployeesResults(searchQuery.value);
-  }, 300);
+  }, 600);
 };
 
 const selectItem = (employee) => {
@@ -250,7 +250,11 @@ const formData = reactive({
   expires_date: '',
 });
 const createPayslipFunction = async () => {
-  await createPayslip(formData);
-  await router.push({ name: 'payslips' });
+  try {
+    await createPayslip(formData);
+    await router.push({ name: 'payslips' });
+  } catch (e) {
+    message.value = e.message;
+  }
 };
 </script>

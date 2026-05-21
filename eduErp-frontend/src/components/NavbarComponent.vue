@@ -17,8 +17,9 @@
       </button>
       <div class="collapse navbar-collapse w-100 justify-content-between" id="navbarText">
         <ul class="navbar-nav mb-2 mb-lg-0"></ul>
-        <div class="d-flex align-items-center justify-content-center">
-          <span class="navbar-text text-white mx-2">Olá, {{ decodedToken.name }}</span>
+        <div class="d-flex align-items-center justify-content-center gap-2">
+          <span class="navbar-text text-white">Olá, {{ decodedToken.name }}</span>
+          <ThemeSwitcher />
           <button class="btn btn-danger" @click.prevent="logoutFunction" :disabled="loading">
             Sair
           </button>
@@ -31,6 +32,7 @@
 import { authToken } from '@/utils/authToken.js';
 import router from '@/router/index.js';
 import { useAuth } from '@/composables/useAuth.js';
+import ThemeSwitcher from '@/components/ThemeSwitcher.vue';
 
 const { decodedToken } = authToken();
 const { logout, loading } = useAuth();

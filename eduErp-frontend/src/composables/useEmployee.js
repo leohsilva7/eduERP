@@ -90,8 +90,7 @@ export function useEmployee() {
         body: JSON.stringify(employeeFormData),
       });
       const data = await res.json();
-      if (res.status !== 200) throw new Error((message.value = data));
-      message.value = 'Funcionário Atualizado com Sucesso!';
+      if (!res.ok) throw new Error((message.value = data));
     } finally {
       loading.value = false;
     }
