@@ -126,7 +126,13 @@
                         required
                       />
                       <div class="d-flex justify-content-between">
-                        <button class="btn btn-warning">Voltar</button>
+                        <button
+                          type="button"
+                          @click.prevent="router.back()"
+                          class="btn btn-warning"
+                        >
+                          Voltar
+                        </button>
                         <button
                           type="submit"
                           class="btn btn-primary"

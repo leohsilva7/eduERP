@@ -36,6 +36,7 @@ final class EmployeeController extends Controller
         if ($queryInput) {
             $query->where('employees.name', 'like', "%{$queryInput}%");
         }
+
         return response()->json($query->get());
     }
 

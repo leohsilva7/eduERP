@@ -30,9 +30,10 @@ final class PayslipController extends Controller
         $payslips = Payslip::query()
             ->with([
                 'employee:id,name,salary',
-                'payment:id,description,payment_date,expires_date,price,status',
+                'payment:id,description,payment_date,expires_date,price,status,payslip_id',
             ])
             ->select(
+                'payslips.id',
                 'payslips.base_salary',
                 'payslips.date_reference',
                 'payslips.hours_extra',
@@ -105,7 +106,7 @@ final class PayslipController extends Controller
     {
         $payslip->load([
             'employee:id,name,salary',
-            'payment:id,description,payment_date,expires_date,price,status',
+            'payment:id,description,payment_date,expires_date,price,status,payslip_id',
         ]);
 
         return response()->json($payslip);

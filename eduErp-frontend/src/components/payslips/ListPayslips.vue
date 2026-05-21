@@ -18,6 +18,9 @@
                   Pagamento do Funcionário: {{ payslip.employee?.name }}, Referência:
                   {{ dateFormatter.format(new Date(payslip.date_reference)) }}
                 </h5>
+                <p>
+                  Valor: <span class="text-success">{{ payslip.net_salary }}</span>
+                </p>
               </div>
             </div>
           </div>
