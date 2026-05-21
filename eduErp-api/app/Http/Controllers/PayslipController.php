@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Throwable;
 
-class PayslipController extends Controller
+final class PayslipController extends Controller
 {
     /**
      * Display a listing of the resource.
@@ -30,9 +30,10 @@ class PayslipController extends Controller
         $payslips = Payslip::query()
             ->with([
                 'employee:id,name,salary',
-                'payment:id,description,payment_date,expires_date,price,status',
+                'payment:id,description,payment_date,expires_date,price,status,payslip_id',
             ])
             ->select(
+                'payslips.id',
                 'payslips.base_salary',
                 'payslips.date_reference',
                 'payslips.hours_extra',
@@ -76,16 +77,17 @@ class PayslipController extends Controller
             );
             $validated['base_salary'] = $employee->salary;
             $validated['net_salary'] = $netSalary;
+            $payslipArray = collect($validated)->except(['payment_date', 'expires_date'])->toArray();
             $payslip = Payslip::query()
-                ->create($validated);
+                ->create($payslipArray);
             Payment::query()
                 ->create([
-                    'payments.payslip_id' => $payslip->getKey(),
-                    'payments.payment_date' => $validated['payment_date'],
-                    'payments.expires_date' => $validated['expires_date'],
-                    'payments.price' => $netSalary,
-                    'payments.description' => "Conta Referente ao Pagamento do Salário do Funcionário {$employee->name} do Mês {$validated['date_reference']}",
-                    'payments.status' => PaymentStatus::PENDING,
+                    'payslip_id' => $payslip->getKey(),
+                    'payment_date' => $validated['payment_date'],
+                    'expires_date' => $validated['expires_date'],
+                    'price' => $netSalary,
+                    'description' => "Conta Referente ao Pagamento do Salário do Funcionário {$employee->name} do Mês {$validated['date_reference']}",
+                    'status' => PaymentStatus::PENDING,
                 ]);
 
             return $payslip;
@@ -104,7 +106,7 @@ class PayslipController extends Controller
     {
         $payslip->load([
             'employee:id,name,salary',
-            'payment:id,description,payment_date,expires_date,price,status',
+            'payment:id,description,payment_date,expires_date,price,status,payslip_id',
         ]);
 
         return response()->json($payslip);

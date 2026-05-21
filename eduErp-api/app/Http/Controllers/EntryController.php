@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Throwable;
 
-class EntryController extends Controller
+final class EntryController extends Controller
 {
     /**
      * Display a listing of the resource.

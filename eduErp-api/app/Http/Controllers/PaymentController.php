@@ -12,7 +12,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Throwable;
 
-class PaymentController extends Controller
+final class PaymentController extends Controller
 {
     /**
      * Display a listing of the resource.

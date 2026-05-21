@@ -1,6 +1,6 @@
 <template>
-  <NavbarComponent />
   <div class="page w-100 h-100">
+    <NavbarComponent />
     <div class="d-flex min-vh-100">
       <SidebarComponent />
       <div class="container-fluid">
@@ -12,7 +12,7 @@
           <span class="text-center text-secondary">Carregando...</span>
         </div>
         <main class="flex-grow-1 d-flex justify-content-center flex-column align-items-center">
-          <h1 class="text-primary text-center">Edição de Funcionário</h1>
+          <h1 class="text-primary text-center">Cadastro de Funcionário</h1>
           <div class="container mt-5">
             <div class="row justify-content-center">
               <div class="col-md-6">
@@ -21,7 +21,7 @@
                     <div v-if="message" class="alert alert-info" role="alert">
                       <span>{{ String(message) }}</span>
                     </div>
-                    <form @submit.prevent="updateEmployeeFunction" method="post">
+                    <form @submit.prevent="createEmployeeFunction" method="post">
                       <label class="form-label" for="name-id">Nome: </label>
                       <input
                         type="text"
@@ -125,7 +125,14 @@
                         v-model="formData.state"
                         required
                       />
-                      <div>
+                      <div class="d-flex justify-content-between">
+                        <button
+                          type="button"
+                          @click.prevent="router.back()"
+                          class="btn btn-warning"
+                        >
+                          Voltar
+                        </button>
                         <button
                           type="submit"
                           class="btn btn-primary"
@@ -146,28 +153,13 @@
   </div>
 </template>
 <script setup>
-import { computed, onBeforeMount, reactive } from 'vue';
-import { useEmployee } from '@/composables/useEmployee.js';
-import SidebarComponent from '@/components/SidebarComponent.vue';
-import router from '@/router/index.js';
 import NavbarComponent from '@/components/NavbarComponent.vue';
+import SidebarComponent from '@/components/SidebarComponent.vue';
+import { useEmployee } from '@/composables/useEmployee.js';
+import router from '@/router/index.js';
+import { computed, reactive } from 'vue';
 
-const { getEmployeeById, employeeById, loading, message, updateEmployee } = useEmployee();
-
-const props = defineProps({
-  id: String,
-});
-const formatDate = (date) => {
-  return date.split('T')[0];
-};
-onBeforeMount(async () => {
-  await getEmployeeById(props.id);
-  Object.assign(formData, {
-    ...employeeById.value,
-    birth_date: formatDate(employeeById.value.birth_date),
-    hiring_date: formatDate(employeeById.value.hiring_date),
-  });
-});
+const { loading, createEmployee, message } = useEmployee();
 const formData = reactive({
   name: '',
   salary: '',
@@ -177,7 +169,7 @@ const formData = reactive({
   phone_number: '',
   cep: '',
   number: '',
-  complement: '',
+  complement: null,
   street: '',
   neighborhood: '',
   state: '',
@@ -187,8 +179,8 @@ const formValid = computed(() => {
     formData.name.length < 256 && formData.cep.length === 8 && formData.number.length <= 5,
   );
 });
-const updateEmployeeFunction = async () => {
-  await updateEmployee(props.id, formData);
+const createEmployeeFunction = async () => {
+  await createEmployee(formData);
   await router.push({ name: 'employees' });
 };
 </script>

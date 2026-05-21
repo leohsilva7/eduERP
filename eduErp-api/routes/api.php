@@ -14,9 +14,10 @@ use App\Http\Controllers\ReceiptController;
 use App\Http\Controllers\SaleController;
 use Illuminate\Support\Facades\Route;
 
-Route::fallback(fn () => response()->json([
-    'message' => 'Rota Não Encontrada!',
-], 404));
+Route::fallback(
+    fn () => response()->json([
+        'message' => 'Rota Não Encontrada!',
+    ], 404));
 // Autenticação
 Route::prefix('/v1/auth')->group(function () {
     Route::post('/register', [AuthController::class, 'register']);
@@ -42,6 +43,7 @@ Route::middleware(['apiAuth', 'api'])->prefix('v1')->group(function () {
     Route::apiResource('/receipts', ReceiptController::class)->except(['summary']);
 
     // Módulo de RH (controle de Funcionários)
+    Route::get('/employees/options', [EmployeeController::class, 'options']);
     Route::apiResource('/employees', EmployeeController::class);
     Route::apiResource('/payslips', PayslipController::class);
 

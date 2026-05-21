@@ -25,6 +25,23 @@ export function useEmployee() {
       loading.value = false;
     }
   }
+  async function getEmployeeOptions(query) {
+    try {
+      loading.value = true;
+      const res = await fetch(`${apiUrl}/options?q=${query}`, {
+        method: 'GET',
+        headers: {
+          Accept: 'application/json',
+          Authorization: `Bearer ${token.value}`,
+        },
+      });
+      const data = await res.json();
+      if (res.status !== 200) throw new Error((message.value = data));
+      employees.value = data;
+    } finally {
+      loading.value = false;
+    }
+  }
   async function getEmployeeById(id) {
     try {
       loading.value = true;
@@ -108,5 +125,6 @@ export function useEmployee() {
     deleteEmployee,
     employees,
     employeeById,
+    getEmployeeOptions,
   };
 }

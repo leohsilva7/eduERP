@@ -64,7 +64,7 @@ class DatabaseSeeder extends Seeder
 
     public function seedPayslips(): void
     {
-        Payslip::factory(10)->create();
+        Payslip::factory(30)->create();
     }
 
     public function seedPayments(): void

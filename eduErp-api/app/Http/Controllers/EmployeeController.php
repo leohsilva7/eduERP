@@ -9,7 +9,7 @@ use App\Models\Employee;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-class EmployeeController extends Controller
+final class EmployeeController extends Controller
 {
     /**
      * Display a listing of the resource.
@@ -26,6 +26,18 @@ class EmployeeController extends Controller
             ->paginate(perPage: $validated['page_size'] ?? 10, page: $validated['page_number'] ?? 1);
 
         return response()->json($employees);
+    }
+
+    public function options(Request $request): JsonResponse
+    {
+        $query = Employee::query()
+            ->select('employees.id', 'employees.name');
+        $queryInput = $request->query('q');
+        if ($queryInput) {
+            $query->where('employees.name', 'like', "%{$queryInput}%");
+        }
+
+        return response()->json($query->get());
     }
 
     /**
